@@ -2,6 +2,14 @@
 	"items": [
     {
       "quantity": 1,
+      "name": "Cordless Soldering Iron",
+      "link": "https://a.co/d/03U59cfw",
+      "priority": 4,
+      "price": "$79.99",
+      "notes": "Thinking of tinkering with tech more."
+    },
+    {
+      "quantity": 1,
       "name": "Century: Golem Edition",
       "link": "https://boardgamegeek.com/boardgame/232832/century-golem-edition",
       "priority": 8,
