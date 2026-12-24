@@ -1,13 +1,12 @@
-const fs = require("fs");
 require("dotenv").config()
 
 const { PurgeCSS } = require("purgecss");
 const pluginSyntaxHighlight = require("@11ty/eleventy-plugin-syntaxhighlight");
-const pluginRss = require("@11ty/eleventy-plugin-rss");
+const pluginRss = require("@11ty/eleventy-plugin-rss").default;
 const markdownIt = require("markdown-it");
 const markdownItAnchor = require("markdown-it-anchor");
 
-const Image = require("@11ty/eleventy-img");
+const Image = require("@11ty/eleventy-img").default;
 const path = require('path');
 
 const isProduction = function() {
@@ -52,24 +51,10 @@ module.exports = function(eleventyConfig) {
   });
   eleventyConfig.setLibrary("md", markdownLibrary);
 
-  // Browsersync Overrides
-  eleventyConfig.setBrowserSyncConfig({
-    callbacks: {
-      ready: function(err, browserSync) {
-        const content_404 = fs.readFileSync("_site/404.html");
+  // Eleventy 3's dev server serves _site/404.html for missing pages on its own,
+  // replacing the old Browsersync middleware.
 
-        browserSync.addMiddleware("*", (req, res) => {
-          // Provides the 404 content without redirect.
-          res.write(content_404);
-          res.end();
-        });
-      },
-    },
-    ui: false,
-    ghostMode: false
-  });
-
-	eleventyConfig.addShortcode("image", function (src, alt, sizes="(min-width: 1024px) 100vw, 50vw") {
+	eleventyConfig.addShortcode("image", async function (src, alt, sizes="(min-width: 1024px) 100vw, 50vw") {
 		console.log(`Generating image(s) from:  ${src}`)
 		let options = {
 			widths: [600, 900, 1500],
@@ -84,7 +69,7 @@ module.exports = function(eleventyConfig) {
 		}
 
 		// generate images
-		Image(src, options)
+		let metadata = await Image(src, options)
 
 		let imageAttributes = {
 			alt,
@@ -92,8 +77,6 @@ module.exports = function(eleventyConfig) {
 			loading: "lazy",
 			decoding: "async",
 		}
-		// get metadata
-		metadata = Image.statsSync(src, options)
 		return Image.generateHTML(metadata, imageAttributes)
 	})
 
@@ -104,7 +87,7 @@ module.exports = function(eleventyConfig) {
     }
 
     const purgeCSSResults = await new PurgeCSS().purge({
-      content: [{ raw: content }],
+      content: [{ raw: content, extension: "html" }],
       css: ["_site/css/index.css"],
       keyframes: true,
     });
